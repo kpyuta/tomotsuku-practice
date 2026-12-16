@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pythonの検索を試す | トモツク練習用</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .py-status { padding: 12px 16px; border-radius: 8px; background: #fff3e0; margin: 16px 0; }
+    .py-status.ready { background: #e8f5e9; }
+    .py-status.error { background: #ffebee; }
+    .py-box { background: #fff; border-radius: 12px; padding: 20px; margin: 20px 0; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .py-box h2 { margin-top: 0; }
+    .py-genres label { display: inline-block; margin-right: 16px; }
+    .py-out { background: #1e1e1e; color: #f1f1f1; padding: 16px; border-radius: 8px; white-space: pre-wrap; font-family: Menlo, Consolas, monospace; font-size: 14px; line-height: 1.7; }
+    .py-sent { font-family: Menlo, Consolas, monospace; font-size: 14px; background: #f4f4f4; padding: 8px 12px; border-radius: 6px; word-break: break-all; }
+    .py-box button { cursor: pointer; }
+    .py-box button:disabled { opacity: .5; cursor: default; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="logo" href="index.html">トモツク練習用</a>
+      <nav>
+        <a href="events.html">イベント一覧</a>
+        <a href="guide.html">初心者ガイド</a>
+        <a href="faq.html">よくある質問</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Pythonの検索を試す（★★★★ 用）</h1>
+    <p>置き場の <code>python/search.py</code> を、このページの中でそのまま動かします。直しが取り込まれると、ここの動きも変わります。</p>
+    <p id="status" class="py-status">Pythonを準備しています…（最初は10〜20秒かかります）</p>
+
+    <section class="py-box">
+      <h2>1. テストを実行する</h2>
+      <p>9本のテストが全部 ○ になれば完成です。</p>
+      <button id="run-tests" type="button" disabled>テストを実行する</button>
+      <pre id="test-out" class="py-out" hidden></pre>
+    </section>
+
+    <section class="py-box">
+      <h2>2. 検索して確かめる</h2>
+      <form id="search-form">
+        <p class="py-genres">
+          ジャンル（複数選べます）：
+          <label><input type="checkbox" name="g" value="1"> 勉強会</label>
+          <label><input type="checkbox" name="g" value="2"> もくもく会</label>
+          <label><input type="checkbox" name="g" value="3"> 交流会</label>
+          <label><input type="checkbox" name="g" value="4"> ハンズオン</label>
+        </p>
+        <p>
+          <label for="keyword">キーワード（スペースで区切ると、全部を含むものを探します）</label><br>
+          <input id="keyword" type="text" placeholder="例：AI 初心者" style="width: 100%; max-width: 420px;">
+        </p>
+        <button id="run-search" type="submit" disabled>Pythonで検索する</button>
+      </form>
+      <p>Pythonに渡した条件：<span id="sent" class="py-sent">（まだ検索していません）</span></p>
+      <p id="result-count"></p>
+      <div id="event-list" class="cards"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script>
+    // このページは、ブラウザの中でPythonを動かす仕組み（Pyodide）を使っています。
+    // 置き場の python/ フォルダのファイルを読み込み、そのまま実行します。
+    const GENRES = { 1: "勉強会", 2: "もくもく会", 3: "交流会", 4: "ハンズオン" };
+    const statusEl = document.getElementById("status");
+    let py = null;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    async function boot() {
+      try {
+        py = await loadPyodide();
+        for (const name of ["events_data.py", "search.py", "test_search.py"]) {
+          const res = await fetch("python/" + name + "?t=" + Date.now());
+          if (!res.ok) throw new Error(name + " を読み込めませんでした");
+          py.FS.writeFile(name, await res.text());
+        }
+        statusEl.textContent = "準備ができました。置き場の今の python/search.py で動いています。";
+        statusEl.className = "py-status ready";
+        document.getElementById("run-tests").disabled = false;
+        document.getElementById("run-search").disabled = false;
+      } catch (e) {
+        statusEl.textContent = "準備に失敗しました：" + e.message + "（ページを開き直してみてください）";
+        statusEl.className = "py-status error";
+      }
+    }
+
+    document.getElementById("run-tests").addEventListener("click", () => {
+      const out = py.runPython(`
+import io, contextlib, runpy, traceback
+_buf = io.StringIO()
+try:
+    with contextlib.redirect_stdout(_buf):
+        runpy.run_path("test_search.py", run_name="__main__")
+except Exception:
+    _buf.write("\\nテストを実行できませんでした（search.py が読み込めない書き方になっています）\\n")
+    _buf.write(traceback.format_exc())
+_buf.getvalue()
+`);
+      const el = document.getElementById("test-out");
+      el.textContent = out;
+      el.hidden = false;
+    });
+
+    document.getElementById("search-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const genres = [...document.querySelectorAll('input[name="g"]:checked')].map((c) => c.value).join(",");
+      const keyword = document.getElementById("keyword").value;
+      const params = {};
+      if (keyword) params.keyword = keyword;
+      if (genres) params.search_genre_id_list = genres;
+      document.getElementById("sent").textContent = JSON.stringify(params);
+
+      py.globals.set("params_json", JSON.stringify(params));
+      const raw = py.runPython(`
+import json, runpy
+try:
+    _mod = runpy.run_path("search.py")
+    _events = _mod["search_events"](json.loads(params_json))
+    _out = json.dumps({"ok": True, "events": _events}, ensure_ascii=False)
+except Exception as e:
+    _out = json.dumps({"ok": False, "error": type(e).__name__ + ": " + str(e)}, ensure_ascii=False)
+_out
+`);
+      const data = JSON.parse(raw);
+      const count = document.getElementById("result-count");
+      const list = document.getElementById("event-list");
+      if (!data.ok) {
+        count.textContent = "Pythonでエラーになりました：" + data.error;
+        list.innerHTML = "";
+        return;
+      }
+      count.textContent = data.events.length + "件のイベント";
+      list.innerHTML = data.events
+        .map(
+          (e) => `
+        <article class="card">
+          <span class="tag">${esc(GENRES[e.genre])}</span>
+          <h3>${esc(e.title)}</h3>
+          <p class="meta">${esc(e.date)} ／ ${esc(e.place)}</p>
+          <p class="desc">${esc(e.desc)}</p>
+        </article>`
+        )
+        .join("");
+    });
+
+    boot();
+  </script>
+</body>
+</html>
