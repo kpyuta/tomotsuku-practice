@@ -7,7 +7,7 @@ const params = new URLSearchParams(location.search);
 const keyword = params.get("keyword") || "";
 
 // ジャンル：選んだジャンルの番号を読む
-const genre = params.get("genre");
+const genre = params.get("search_genre_id_list");
 
 // 入力欄に、今の検索条件を入れ直す
 document.getElementById("keyword").value = keyword;
