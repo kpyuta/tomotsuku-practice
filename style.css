@@ -1,0 +1,96 @@
+/* トモツク練習用：共通の見た目。★のお題では、基本ここは触らなくて大丈夫です */
+:root {
+  --coral: #ff6b5b;
+  --coral-dark: #e5503f;
+  --text: #2b2b2b;
+  --text-sub: #6b6b6b;
+  --bg: #fffaf5;
+  --bg-alt: #ffeee6;
+  --border: #f0d9cc;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.8;
+  font-size: 16px;
+}
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.site-header .inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.logo { font-weight: 800; font-size: 20px; color: var(--coral); text-decoration: none; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.site-header nav a { color: var(--text); text-decoration: none; font-size: 14px; }
+.site-header nav a:hover { color: var(--coral); }
+main { max-width: 900px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 28px; margin: 0 0 24px; }
+h2 { font-size: 20px; margin: 32px 0 8px; border-left: 6px solid var(--coral); padding-left: 10px; }
+.hero { text-align: center; padding: 32px 0; }
+.hero p { color: var(--text-sub); }
+.button, button {
+  display: inline-block;
+  background: var(--coral);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.button:hover, button:hover { background: var(--coral-dark); }
+.button.sub { background: #fff; color: var(--coral); border: 2px solid var(--coral); }
+.filter {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 640px) { .filter { grid-template-columns: 1fr 1fr auto; align-items: end; } }
+.filter label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.filter input, .filter select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 16px;
+  font-family: inherit;
+  background: #fff;
+}
+.filter small { color: var(--text-sub); font-size: 12px; }
+.cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 640px) { .cards { grid-template-columns: 1fr 1fr; } }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.card .tag { display: inline-block; background: var(--bg-alt); color: var(--coral-dark); border-radius: 999px; padding: 0 10px; font-size: 12px; font-weight: 700; }
+.card h3 { margin: 8px 0 4px; font-size: 17px; line-height: 1.5; }
+.card .meta { color: var(--text-sub); font-size: 13px; margin: 0; }
+.card p.desc { font-size: 14px; margin: 8px 0 0; }
+#result-count { color: var(--text-sub); font-size: 14px; margin: 0 0 12px; }
+.empty { margin-top: 32px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.empty .icon { width: 72px; height: 72px; border-radius: 50%; background: var(--bg-alt); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.empty .lead { font-size: 18px; font-weight: 700; margin: 12px 0 0; }
+.empty .sub { color: var(--text-sub); font-size: 14px; margin: 4px 0 16px; }
+details.faq { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; }
+details.faq summary { font-weight: 700; cursor: pointer; }
+.notfound { text-align: center; margin-top: 80px; font-weight: 700; }
+.site-footer { text-align: center; color: var(--text-sub); font-size: 13px; padding: 24px 16px; border-top: 1px solid var(--border); }

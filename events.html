@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>イベント一覧 | トモツク練習用</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="logo" href="index.html">トモツク練習用</a>
+      <nav>
+        <a href="events.html">イベント一覧</a>
+        <a href="guide.html">初心者ガイド</a>
+        <a href="faq.html">よくある質問</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>イベント一欄</h1>
+
+    <!-- 検索フォーム：「検索する」を押すと、入力した内容が URL の「?」以降に付いて、このページが開き直されます -->
+    <form class="filter" action="events.html" method="get">
+      <div>
+        <label for="genre">ジャンル</label>
+        <select id="genre" name="search_genre_id_list">
+          <option value="">すべて</option>
+          <option value="1">勉強会</option>
+          <option value="2">もくもく会</option>
+          <option value="3">交流会</option>
+          <option value="4">ハンズオン</option>
+        </select>
+      </div>
+      <div>
+        <label for="keyword">キーワード</label>
+        <input id="keyword" type="text" name="keyword" placeholder="キーワード入力">
+        <small>※複数の単語はスペースで区切ってください</small>
+      </div>
+      <div>
+        <button type="submit">検索すう</button>
+      </div>
+    </form>
+
+    <p id="result-count"></p>
+    <div id="event-list" class="cards"></div>
+
+    <!-- 0件のときだけ表示される部分 -->
+    <div id="empty" class="empty" hidden>
+      <div class="icon">🔍</div>
+      <p class="lead">該当するイベントが見つかりませんでした</p>
+      <p class="sub">検索条件を変更してお試しください</p>
+    </div>
+  </main>
+  <script src="events-data.js"></script>
+  <script src="events.js"></script>
+  <footer class="site-footer">トモツク練習用（アプリ開発会のための練習ページです。実際のサービスではありません）</footer>
+</body>
+</html>
